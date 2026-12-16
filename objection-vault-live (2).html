@@ -1,0 +1,1327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Objection Vault | Call Playbook</title>
+  <style>
+    :root {
+      --bg-base: #0b0f19;
+      --bg-surface: #111827;
+      --bg-card: #161f33;
+      --bg-card-hover: #1d2842;
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --border-accent: rgba(99, 102, 241, 0.45);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-indigo: #6366f1;
+      --accent-indigo-hover: #4f46e5;
+      --wr-color: #38bdf8;
+      --wr-bg: rgba(56, 189, 248, 0.12);
+      --fb-color: #34d399;
+      --fb-bg: rgba(52, 211, 153, 0.12);
+      --gold: #fbbf24;
+      --gold-bg: rgba(251, 191, 36, 0.12);
+      --danger: #f87171;
+      --danger-bg: rgba(248, 113, 113, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Navigation */
+    .topbar {
+      background: rgba(17, 24, 39, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 14px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #6366f1, #0ea5e9);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 16px;
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+    }
+    .brand-title h1 {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-title p {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .status-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.14);
+      color: #34d399;
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #34d399;
+    }
+
+    .nav-tabs {
+      display: flex;
+      background: var(--bg-base);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      gap: 4px;
+    }
+    .nav-tab {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      padding: 7px 14px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .nav-tab:hover { color: var(--text-primary); }
+    .nav-tab.active {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.4);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      text-decoration: none;
+    }
+    .btn-primary {
+      background: var(--accent-indigo);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--accent-indigo-hover); }
+    .btn-secondary {
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--border-subtle);
+    }
+    .btn-secondary:hover { background: var(--bg-card-hover); }
+    .btn-danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid rgba(248, 113, 113, 0.3);
+    }
+    .btn-danger:hover { background: rgba(248, 113, 113, 0.22); }
+
+    /* Controls & Filters */
+    .controls-wrapper {
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 24px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .search-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+    .search-box {
+      flex: 1;
+      min-width: 260px;
+      position: relative;
+    }
+    .search-box input {
+      width: 100%;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 10px 14px 10px 38px;
+      color: var(--text-primary);
+      font-size: 14px;
+      outline: none;
+    }
+    .search-box input:focus { border-color: var(--accent-indigo); }
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    .rep-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .filter-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .pill {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .pill:hover { border-color: rgba(148,163,184,0.35); color: var(--text-primary); }
+    .pill.active {
+      background: var(--accent-indigo);
+      border-color: var(--accent-indigo);
+      color: #fff;
+    }
+    .pill-gold.active {
+      background: var(--gold-bg);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .category-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .scenario-bar {
+      display: none;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      background: rgba(99, 102, 241, 0.08);
+      border: 1px solid rgba(99, 102, 241, 0.25);
+      padding: 10px 14px;
+      border-radius: 10px;
+    }
+    .scenario-bar.visible { display: flex; }
+
+    /* Split Grid Layout */
+    .main-container {
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 14px 24px 40px;
+      flex: 1;
+    }
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+    .split-grid.single-col {
+      grid-template-columns: 1fr;
+    }
+    @media (max-width: 960px) {
+      .split-grid { grid-template-columns: 1fr; }
+    }
+
+    .division-col {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .division-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .division-header.wr { background: linear-gradient(90deg, rgba(56,189,248,0.12), transparent); }
+    .division-header.fb { background: linear-gradient(90deg, rgba(52,211,153,0.12), transparent); }
+    .division-title {
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge-wr {
+      background: var(--wr-bg);
+      color: var(--wr-color);
+      border: 1px solid rgba(56,189,248,0.3);
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+    .badge-fb {
+      background: var(--fb-bg);
+      color: var(--fb-color);
+      border: 1px solid rgba(52,211,153,0.3);
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+    .count-badge {
+      font-size: 12px;
+      color: var(--text-secondary);
+      background: var(--bg-base);
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .cards-list {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .category-group-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-secondary);
+      margin-top: 6px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+    }
+    .category-group-title:first-child { margin-top: 0; }
+
+    .call-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 14px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+    .call-card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-accent);
+      transform: translateY(-1px);
+    }
+    .play-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: rgba(99, 102, 241, 0.15);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      color: #818cf8;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-size: 16px;
+    }
+    .call-card:hover .play-thumb {
+      background: var(--accent-indigo);
+      color: #fff;
+    }
+    .call-body { flex: 1; min-width: 0; }
+    .call-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .call-scenario {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .call-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-top: 8px;
+      font-size: 12px;
+    }
+    .rep-badge {
+      background: var(--gold-bg);
+      color: var(--gold);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 11px;
+    }
+    .time-badge {
+      background: var(--bg-base);
+      color: var(--text-secondary);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-family: monospace;
+      font-size: 11px;
+    }
+    .call-snippet {
+      font-size: 13px;
+      color: var(--text-secondary);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    /* Slide-Out Drawer */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(4px);
+      z-index: 40;
+      display: none;
+    }
+    .overlay.open { display: block; }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: -480px;
+      width: 100%;
+      max-width: 460px;
+      height: 100vh;
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border-subtle);
+      z-index: 50;
+      transition: right 0.24s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .drawer.open { right: 0; }
+    .drawer-header {
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .drawer-body {
+      padding: 20px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .drawer-footer {
+      padding: 16px 20px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .close-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 20px;
+      cursor: pointer;
+    }
+    .detail-box {
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .detail-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+
+    /* Modals (Admin Login, Change Password & Log Call) */
+    .modal {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 92%;
+      max-width: 500px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      z-index: 60;
+      display: none;
+      flex-direction: column;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.6);
+    }
+    .modal.open { display: flex; }
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-height: 75vh;
+      overflow-y: auto;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .form-group label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+    .form-group input, .form-group select, .form-group textarea {
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 9px 12px;
+      color: var(--text-primary);
+      font-size: 13px;
+      outline: none;
+      font-family: inherit;
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      border-color: var(--accent-indigo);
+    }
+    .error-msg {
+      color: var(--danger);
+      font-size: 12px;
+      display: none;
+    }
+
+    /* Footer */
+    .footer {
+      border-top: 1px solid var(--border-subtle);
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      background: var(--bg-surface);
+    }
+    .admin-link {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 12px;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+    .admin-link:hover { color: var(--text-primary); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid var(--border-accent);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">OV</div>
+      <div class="brand-title">
+        <h1>
+          OBJECTION VAULT
+          <span class="status-pill" id="syncBadge"><span class="status-dot"></span> Live Cloud Sync</span>
+        </h1>
+        <p>Clover Rebuttal Call Library &amp; Winning Talk Tracks</p>
+      </div>
+    </div>
+
+    <div class="nav-tabs" id="viewTabs">
+      <button class="nav-tab active" data-view="split">Split Library (W/R &amp; F/B)</button>
+      <button class="nav-tab" data-view="WR">Windows &amp; Roofing</button>
+      <button class="nav-tab" data-view="FB">Flooring &amp; Bath</button>
+    </div>
+
+    <div class="top-actions" id="adminHeaderControls" style="display:none;">
+      <button class="btn btn-primary" onclick="openLogModal()">+ Log New Call</button>
+      <button class="btn btn-secondary" onclick="openPasswordModal()">Change Password</button>
+      <button class="btn btn-secondary" onclick="handleSignOut()">Sign Out</button>
+    </div>
+  </header>
+
+  <!-- Filters & Search -->
+  <section class="controls-wrapper">
+    <div class="search-row">
+      <div class="search-box">
+        <span class="search-icon">&#128269;</span>
+        <input type="text" id="searchInput" placeholder="Search scenarios, talk tracks, or rep names..." oninput="renderLibrary()" />
+      </div>
+      <div class="rep-bar" id="repFilterBar">
+        <span class="filter-label">Rep Shout-Outs:</span>
+      </div>
+    </div>
+
+    <div class="category-bar" id="categoryFilterBar">
+      <span class="filter-label">Rebuttal Category:</span>
+    </div>
+
+    <div class="scenario-bar" id="scenarioFilterBar">
+      <span class="filter-label" style="color:#a5b4fc;">Scenarios:</span>
+    </div>
+  </section>
+
+  <!-- Main Library Grid -->
+  <main class="main-container">
+    <div class="split-grid" id="libraryGrid">
+      <!-- Windows & Roofing Column -->
+      <div class="division-col" id="colWR">
+        <div class="division-header wr">
+          <div class="division-title">
+            <span class="badge-wr">W/R</span>
+            Windows &amp; Roofing Rebuttals
+          </div>
+          <span class="count-badge" id="countWR">0 calls</span>
+        </div>
+        <div class="cards-list" id="listWR">
+          <div class="empty-state">Loading W/R rebuttal calls...</div>
+        </div>
+      </div>
+
+      <!-- Flooring & Bath Column -->
+      <div class="division-col" id="colFB">
+        <div class="division-header fb">
+          <div class="division-title">
+            <span class="badge-fb">F/B</span>
+            Flooring &amp; Bath Remodel Rebuttals
+          </div>
+          <span class="count-badge" id="countFB">0 calls</span>
+        </div>
+        <div class="cards-list" id="listFB">
+          <div class="empty-state">Loading F/B rebuttal calls...</div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div>Convertros Internal Call Playbook &bull; Read-Only Team View</div>
+    <div>
+      <span id="adminStatusText" style="margin-right:10px;"></span>
+      <button class="admin-link" id="footerAdminBtn" onclick="openLoginModal()">Admin Login</button>
+    </div>
+  </footer>
+
+  <!-- Slide-Out Call Drawer -->
+  <div class="overlay" id="drawerOverlay" onclick="closeAllModals()"></div>
+  <aside class="drawer" id="callDrawer">
+    <div class="drawer-header">
+      <div>
+        <span id="drawerDivisionBadge" class="badge-wr">W/R</span>
+        <span id="drawerCategoryText" style="font-size:12px; color:var(--text-secondary); margin-left:6px; font-weight:600;"></span>
+      </div>
+      <button class="close-btn" onclick="closeAllModals()">&times;</button>
+    </div>
+    <div class="drawer-body">
+      <h2 id="drawerScenario" style="font-size:18px; line-height:1.35;"></h2>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <span class="rep-badge" id="drawerRep"></span>
+        <span class="time-badge" id="drawerTime"></span>
+      </div>
+      <div class="detail-box">
+        <div class="detail-label">Winning Talk Track &amp; Notes</div>
+        <p id="drawerTalkTrack" style="font-size:14px; color:var(--text-primary); white-space:pre-line;"></p>
+      </div>
+      <div class="detail-box">
+        <div class="detail-label">Direct Clover Recording URL</div>
+        <p id="drawerUrlText" style="font-size:12px; color:var(--text-secondary); word-break:break-all; font-family:monospace;"></p>
+      </div>
+    </div>
+    <div class="drawer-footer">
+      <a id="drawerLaunchBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="flex:1; justify-content:center;">
+        &#9654; Open Recording in Clover
+      </a>
+      <button class="btn btn-secondary" onclick="copyCurrentUrl()">Copy Link</button>
+      <button class="btn btn-danger" id="drawerDeleteBtn" style="display:none;" onclick="deleteCurrentCall()">Delete</button>
+    </div>
+  </aside>
+
+  <!-- Admin Login Modal -->
+  <div class="modal" id="loginModal">
+    <div class="modal-header">
+      <h3 style="font-size:16px;">Admin Sign In</h3>
+      <button class="close-btn" onclick="closeAllModals()">&times;</button>
+    </div>
+    <form class="modal-body" onsubmit="handleAdminLogin(event)">
+      <p style="font-size:13px; color:var(--text-secondary);">Sign in with your Supabase Admin account to log or remove Clover rebuttal calls for the entire team.</p>
+      <div class="form-group">
+        <label>Admin Email</label>
+        <input type="email" id="loginEmail" required placeholder="you@convertros.com" />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="loginPassword" required placeholder="••••••••" />
+      </div>
+      <div class="error-msg" id="loginError"></div>
+      <button type="submit" class="btn btn-primary" id="loginSubmitBtn" style="justify-content:center; margin-top:4px;">Sign In as Admin</button>
+    </form>
+  </div>
+
+  <!-- Change Password Modal -->
+  <div class="modal" id="passwordModal">
+    <div class="modal-header">
+      <h3 style="font-size:16px;">Change Admin Password</h3>
+      <button class="close-btn" onclick="closeAllModals()">&times;</button>
+    </div>
+    <form class="modal-body" onsubmit="handleChangePassword(event)">
+      <p style="font-size:13px; color:var(--text-secondary);">Update your personal Admin password for Objection Vault. It must be at least 6 characters long.</p>
+      <div class="form-group">
+        <label>New Password</label>
+        <input type="password" id="newPassword" required minlength="6" placeholder="Enter new password" />
+      </div>
+      <div class="form-group">
+        <label>Confirm New Password</label>
+        <input type="password" id="confirmNewPassword" required minlength="6" placeholder="Re-enter new password" />
+      </div>
+      <div class="error-msg" id="passwordError"></div>
+      <button type="submit" class="btn btn-primary" id="passwordSubmitBtn" style="justify-content:center; margin-top:4px;">Save New Password</button>
+    </form>
+  </div>
+
+  <!-- Log New Call Modal -->
+  <div class="modal" id="logModal">
+    <div class="modal-header">
+      <h3 style="font-size:16px;">Log New Clover Rebuttal Call</h3>
+      <button class="close-btn" onclick="closeAllModals()">&times;</button>
+    </div>
+    <form class="modal-body" onsubmit="handleSaveCall(event)">
+      <div class="form-group">
+        <label>Library Side (Trade Division)</label>
+        <select id="formDivision" required>
+          <option value="WR">Windows &amp; Roofing (W/R)</option>
+          <option value="FB">Flooring &amp; Bath Remodel (F/B)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Rebuttal Category</label>
+        <select id="formCategory" required onchange="populateFormScenarios()"></select>
+      </div>
+      <div class="form-group">
+        <label>Scenario (Grouped Under Category)</label>
+        <select id="formScenario" required></select>
+      </div>
+      <div class="form-group">
+        <label>Direct Clover Call URL</label>
+        <input type="url" id="formUrl" required placeholder="https://..." />
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="form-group">
+          <label>Rebuttal Timestamp</label>
+          <input type="text" id="formTimestamp" required placeholder="e.g., 1:45" />
+        </div>
+        <div class="form-group">
+          <label>Rep Shout-Out</label>
+          <input type="text" id="formRep" required placeholder="e.g., Sarah M." />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Winning Talk Track / Notes</label>
+        <textarea id="formTalkTrack" rows="3" required placeholder="Summarize how the rep overcame the objection..."></textarea>
+      </div>
+      <div class="error-msg" id="saveError"></div>
+      <button type="submit" class="btn btn-primary" id="saveCallBtn" style="justify-content:center; margin-top:4px;">Publish to Live Library</button>
+    </form>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- Supabase JS Client -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    // Connected Supabase Credentials
+    const SUPABASE_URL = "https://orhuzkrspfkrrzlothms.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_PHTeum11zIsbfFfG2au9nQ_IW5XuB2O";
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    // Category -> Dependent Scenarios Map
+    const CATEGORY_SCENARIOS = {
+      "Price Objections": [
+        "Too expensive / Out of budget",
+        "Competitor quoted lower",
+        "Need to check finances / budget first"
+      ],
+      "Ballpark": [
+        "Wants rough estimate over the phone",
+        "Just price shopping right now",
+        "Refuses appointment without a price"
+      ],
+      "After the Holidays": [
+        "Call me back in January / next year",
+        "Too busy with family & holidays",
+        "Waiting until tax season / spring"
+      ],
+      "Free Windows": [
+        "Asking about government window grants",
+        "Saw a 'Free Windows' ad online",
+        "Only wants quote if windows are free"
+      ],
+      "Free Roofing": [
+        "Asking about free roof replacement programs",
+        "Storm damage / insurance coverage question",
+        "Saw a 'Free Roof' promotion ad"
+      ],
+      "Free Flooring": [
+        "Asking about free flooring / BOGO promo",
+        "Wants free installation clarification",
+        "Saw a 'Free Flooring' ad"
+      ],
+      "Free Bathroom Remodel": [
+        "Asking about free bath remodel grants",
+        "Senior / disability bath grant inquiry",
+        "Saw a 'Free Bath Remodel' ad"
+      ],
+      "Recorded Line": [
+        "Does not consent to being recorded",
+        "Asks why the call is recorded",
+        "Wants recording turned off immediately"
+      ],
+      "Showroom Visit": [
+        "Wants to visit the showroom instead",
+        "Doesn't want a rep coming to the house",
+        "Just wants to look at samples in store"
+      ]
+    };
+
+    let allCalls = [];
+    let currentView = "split";
+    let selectedCategory = "ALL";
+    let selectedScenario = "ALL";
+    let selectedRep = "ALL";
+    let activeCall = null;
+    let currentUser = null;
+
+    // Initialize App
+    async function init() {
+      buildCategoryPills();
+      populateFormCategories();
+      setupViewTabs();
+
+      const { data: { session } } = await sb.auth.getSession();
+      updateAuthState(session?.user || null);
+
+      sb.auth.onAuthStateChange((_event, session) => {
+        updateAuthState(session?.user || null);
+      });
+
+      await fetchCalls();
+
+      // Subscribe to real-time changes
+      sb.channel('public:rebuttal_calls')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'rebuttal_calls' }, () => {
+          fetchCalls();
+        })
+        .subscribe();
+    }
+
+    function updateAuthState(user) {
+      currentUser = user;
+      const headerControls = document.getElementById("adminHeaderControls");
+      const footerBtn = document.getElementById("footerAdminBtn");
+      const statusText = document.getElementById("adminStatusText");
+
+      if (user) {
+        headerControls.style.display = "flex";
+        footerBtn.style.display = "none";
+        statusText.textContent = "Signed in as " + user.email;
+      } else {
+        headerControls.style.display = "none";
+        footerBtn.style.display = "inline";
+        statusText.textContent = "";
+      }
+      if (activeCall) {
+        document.getElementById("drawerDeleteBtn").style.display = user ? "inline-flex" : "none";
+      }
+    }
+
+    async function fetchCalls() {
+      const { data, error } = await sb
+        .from('rebuttal_calls')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        console.error("Error fetching calls:", error);
+        showToast("Database connection issue: " + error.message);
+        return;
+      }
+      allCalls = data || [];
+      buildRepPills();
+      renderLibrary();
+    }
+
+    function setupViewTabs() {
+      document.querySelectorAll("#viewTabs .nav-tab").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#viewTabs .nav-tab").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          currentView = btn.dataset.view;
+
+          const grid = document.getElementById("libraryGrid");
+          const colWR = document.getElementById("colWR");
+          const colFB = document.getElementById("colFB");
+
+          if (currentView === "split") {
+            grid.classList.remove("single-col");
+            colWR.style.display = "block";
+            colFB.style.display = "block";
+          } else if (currentView === "WR") {
+            grid.classList.add("single-col");
+            colWR.style.display = "block";
+            colFB.style.display = "none";
+          } else {
+            grid.classList.add("single-col");
+            colWR.style.display = "none";
+            colFB.style.display = "block";
+          }
+        });
+      });
+    }
+
+    function buildCategoryPills() {
+      const bar = document.getElementById("categoryFilterBar");
+      bar.innerHTML = '<span class="filter-label">Rebuttal Category:</span>';
+
+      const allPill = document.createElement("button");
+      allPill.className = "pill active";
+      allPill.textContent = "All Categories";
+      allPill.onclick = () => selectCategory("ALL", allPill);
+      bar.appendChild(allPill);
+
+      Object.keys(CATEGORY_SCENARIOS).forEach(cat => {
+        const pill = document.createElement("button");
+        pill.className = "pill";
+        pill.textContent = cat;
+        pill.onclick = () => selectCategory(cat, pill);
+        bar.appendChild(pill);
+      });
+    }
+
+    function selectCategory(cat, clickedEl) {
+      selectedCategory = cat;
+      selectedScenario = "ALL";
+      document.querySelectorAll("#categoryFilterBar .pill").forEach(p => p.classList.remove("active"));
+      clickedEl.classList.add("active");
+
+      const scenBar = document.getElementById("scenarioFilterBar");
+      if (cat === "ALL") {
+        scenBar.classList.remove("visible");
+      } else {
+        scenBar.innerHTML = '<span class="filter-label" style="color:#a5b4fc;">' + cat + ' Scenarios:</span>';
+        const allScen = document.createElement("button");
+        allScen.className = "pill active";
+        allScen.textContent = "All Scenarios";
+        allScen.onclick = () => selectScenario("ALL", allScen);
+        scenBar.appendChild(allScen);
+
+        (CATEGORY_SCENARIOS[cat] || []).forEach(sc => {
+          const sp = document.createElement("button");
+          sp.className = "pill";
+          sp.textContent = sc;
+          sp.onclick = () => selectScenario(sc, sp);
+          scenBar.appendChild(sp);
+        });
+        scenBar.classList.add("visible");
+      }
+      renderLibrary();
+    }
+
+    function selectScenario(scen, clickedEl) {
+      selectedScenario = scen;
+      document.querySelectorAll("#scenarioFilterBar .pill").forEach(p => p.classList.remove("active"));
+      clickedEl.classList.add("active");
+      renderLibrary();
+    }
+
+    function buildRepPills() {
+      const bar = document.getElementById("repFilterBar");
+      bar.innerHTML = '<span class="filter-label">Rep Shout-Outs:</span>';
+
+      const reps = [...new Set(allCalls.map(c => c.rep_name.trim()).filter(Boolean))].sort();
+
+      const allPill = document.createElement("button");
+      allPill.className = "pill pill-gold" + (selectedRep === "ALL" ? " active" : "");
+      allPill.textContent = "All Reps";
+      allPill.onclick = () => { selectedRep = "ALL"; buildRepPills(); renderLibrary(); };
+      bar.appendChild(allPill);
+
+      reps.forEach(rep => {
+        const pill = document.createElement("button");
+        pill.className = "pill pill-gold" + (selectedRep === rep ? " active" : "");
+        pill.textContent = "★ " + rep;
+        pill.onclick = () => { selectedRep = rep; buildRepPills(); renderLibrary(); };
+        bar.appendChild(pill);
+      });
+    }
+
+    function renderLibrary() {
+      const query = document.getElementById("searchInput").value.toLowerCase().trim();
+
+      const filtered = allCalls.filter(call => {
+        if (selectedCategory !== "ALL" && call.category !== selectedCategory) return false;
+        if (selectedScenario !== "ALL" && call.scenario !== selectedScenario) return false;
+        if (selectedRep !== "ALL" && call.rep_name.trim() !== selectedRep) return false;
+        if (query) {
+          const hay = `${call.category} ${call.scenario} ${call.rep_name} ${call.talk_track}`.toLowerCase();
+          if (!hay.includes(query)) return false;
+        }
+        return true;
+      });
+
+      const wrCalls = filtered.filter(c => c.division === "WR");
+      const fbCalls = filtered.filter(c => c.division === "FB");
+
+      document.getElementById("countWR").textContent = `${wrCalls.length} ${wrCalls.length === 1 ? 'call' : 'calls'}`;
+      document.getElementById("countFB").textContent = `${fbCalls.length} ${fbCalls.length === 1 ? 'call' : 'calls'}`;
+
+      renderColumn("listWR", wrCalls, "No Windows & Roofing calls logged yet.");
+      renderColumn("listFB", fbCalls, "No Flooring & Bath calls logged yet.");
+    }
+
+    function renderColumn(containerId, calls, emptyMsg) {
+      const container = document.getElementById(containerId);
+      if (calls.length === 0) {
+        container.innerHTML = `<div class="empty-state">${emptyMsg}</div>`;
+        return;
+      }
+
+      // Group calls by category
+      const grouped = {};
+      calls.forEach(call => {
+        if (!grouped[call.category]) grouped[call.category] = [];
+        grouped[call.category].push(call);
+      });
+
+      container.innerHTML = "";
+      Object.keys(grouped).forEach(cat => {
+        const groupHeader = document.createElement("div");
+        groupHeader.className = "category-group-title";
+        groupHeader.innerHTML = `<span>${cat}</span><span>${grouped[cat].length}</span>`;
+        container.appendChild(groupHeader);
+
+        grouped[cat].forEach(call => {
+          const card = document.createElement("div");
+          card.className = "call-card";
+          card.onclick = () => openCallDrawer(call);
+          card.innerHTML = `
+            <div class="play-thumb">&#9654;</div>
+            <div class="call-body">
+              <div class="call-top">
+                <div class="call-scenario">${escapeHtml(call.scenario)}</div>
+              </div>
+              <div class="call-snippet">${escapeHtml(call.talk_track)}</div>
+              <div class="call-meta">
+                <span class="rep-badge">&#9733; ${escapeHtml(call.rep_name)}</span>
+                <span class="time-badge">&#9201; ${escapeHtml(call.timestamp_mark)}</span>
+              </div>
+            </div>
+          `;
+          container.appendChild(card);
+        });
+      });
+    }
+
+    // Drawer & Modals
+    function openCallDrawer(call) {
+      activeCall = call;
+      const badge = document.getElementById("drawerDivisionBadge");
+      badge.className = call.division === "WR" ? "badge-wr" : "badge-fb";
+      badge.textContent = call.division === "WR" ? "W/R • Windows & Roofing" : "F/B • Flooring & Bath";
+
+      document.getElementById("drawerCategoryText").textContent = call.category;
+      document.getElementById("drawerScenario").textContent = call.scenario;
+      document.getElementById("drawerRep").textContent = "★ Shout-Out: " + call.rep_name;
+      document.getElementById("drawerTime").textContent = "Timestamp: " + call.timestamp_mark;
+      document.getElementById("drawerTalkTrack").textContent = call.talk_track;
+      document.getElementById("drawerUrlText").textContent = call.clover_url;
+      document.getElementById("drawerLaunchBtn").href = call.clover_url;
+
+      document.getElementById("drawerDeleteBtn").style.display = currentUser ? "inline-flex" : "none";
+
+      document.getElementById("drawerOverlay").classList.add("open");
+      document.getElementById("callDrawer").classList.add("open");
+    }
+
+    function openLoginModal() {
+      document.getElementById("loginError").style.display = "none";
+      document.getElementById("drawerOverlay").classList.add("open");
+      document.getElementById("loginModal").classList.add("open");
+    }
+
+    function openPasswordModal() {
+      document.getElementById("passwordError").style.display = "none";
+      document.getElementById("newPassword").value = "";
+      document.getElementById("confirmNewPassword").value = "";
+      document.getElementById("drawerOverlay").classList.add("open");
+      document.getElementById("passwordModal").classList.add("open");
+    }
+
+    function openLogModal() {
+      document.getElementById("saveError").style.display = "none";
+      document.getElementById("drawerOverlay").classList.add("open");
+      document.getElementById("logModal").classList.add("open");
+    }
+
+    function closeAllModals() {
+      document.getElementById("drawerOverlay").classList.remove("open");
+      document.getElementById("callDrawer").classList.remove("open");
+      document.getElementById("loginModal").classList.remove("open");
+      document.getElementById("passwordModal").classList.remove("open");
+      document.getElementById("logModal").classList.remove("open");
+      activeCall = null;
+    }
+
+    function populateFormCategories() {
+      const catSelect = document.getElementById("formCategory");
+      catSelect.innerHTML = "";
+      Object.keys(CATEGORY_SCENARIOS).forEach(cat => {
+        const opt = document.createElement("option");
+        opt.value = cat;
+        opt.textContent = cat;
+        catSelect.appendChild(opt);
+      });
+      populateFormScenarios();
+    }
+
+    function populateFormScenarios() {
+      const cat = document.getElementById("formCategory").value;
+      const scenSelect = document.getElementById("formScenario");
+      scenSelect.innerHTML = "";
+      (CATEGORY_SCENARIOS[cat] || []).forEach(sc => {
+        const opt = document.createElement("option");
+        opt.value = sc;
+        opt.textContent = sc;
+        scenSelect.appendChild(opt);
+      });
+    }
+
+    async function handleAdminLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      const errEl = document.getElementById("loginError");
+      const btn = document.getElementById("loginSubmitBtn");
+
+      btn.disabled = true;
+      btn.textContent = "Signing in...";
+      errEl.style.display = "none";
+
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      btn.disabled = false;
+      btn.textContent = "Sign In as Admin";
+
+      if (error) {
+        errEl.textContent = error.message;
+        errEl.style.display = "block";
+        return;
+      }
+
+      closeAllModals();
+      showToast("Signed in as Admin");
+    }
+
+    async function handleChangePassword(e) {
+      e.preventDefault();
+      const newPassword = document.getElementById("newPassword").value;
+      const confirmPassword = document.getElementById("confirmNewPassword").value;
+      const errEl = document.getElementById("passwordError");
+      const btn = document.getElementById("passwordSubmitBtn");
+
+      errEl.style.display = "none";
+
+      if (newPassword !== confirmPassword) {
+        errEl.textContent = "Passwords do not match. Please try again.";
+        errEl.style.display = "block";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Updating...";
+
+      const { error } = await sb.auth.updateUser({ password: newPassword });
+
+      btn.disabled = false;
+      btn.textContent = "Save New Password";
+
+      if (error) {
+        errEl.textContent = error.message;
+        errEl.style.display = "block";
+        return;
+      }
+
+      closeAllModals();
+      showToast("Password updated successfully!");
+    }
+
+    async function handleSignOut() {
+      await sb.auth.signOut();
+      showToast("Signed out");
+    }
+
+    async function handleSaveCall(e) {
+      e.preventDefault();
+      const btn = document.getElementById("saveCallBtn");
+      const errEl = document.getElementById("saveError");
+      btn.disabled = true;
+      btn.textContent = "Publishing...";
+      errEl.style.display = "none";
+
+      const payload = {
+        division: document.getElementById("formDivision").value,
+        category: document.getElementById("formCategory").value,
+        scenario: document.getElementById("formScenario").value,
+        clover_url: document.getElementById("formUrl").value.trim(),
+        timestamp_mark: document.getElementById("formTimestamp").value.trim(),
+        rep_name: document.getElementById("formRep").value.trim(),
+        talk_track: document.getElementById("formTalkTrack").value.trim()
+      };
+
+      const { error } = await sb.from('rebuttal_calls').insert([payload]);
+      btn.disabled = false;
+      btn.textContent = "Publish to Live Library";
+
+      if (error) {
+        errEl.textContent = error.message;
+        errEl.style.display = "block";
+        return;
+      }
+
+      e.target.reset();
+      populateFormScenarios();
+      closeAllModals();
+      await fetchCalls();
+      showToast("Call published live to the team library!");
+    }
+
+    async function deleteCurrentCall() {
+      if (!activeCall || !currentUser) return;
+      if (!confirm("Remove this call from the live library?")) return;
+
+      const { error } = await sb.from('rebuttal_calls').delete().eq('id', activeCall.id);
+      if (error) {
+        showToast("Error deleting: " + error.message);
+        return;
+      }
+      closeAllModals();
+      await fetchCalls();
+      showToast("Call removed from library");
+    }
+
+    function copyCurrentUrl() {
+      if (!activeCall) return;
+      navigator.clipboard.writeText(activeCall.clover_url);
+      showToast("Clover link copied to clipboard!");
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 3000);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return "";
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    init();
+  </script>
+</body>
+</html>
