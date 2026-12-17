@@ -405,6 +405,17 @@
     install: ["installation", "flooring", "labor"],
     installation: ["install", "flooring", "labor"]
   };
+    const clients = [...new Set(allCalls.map(c => detectClient(c)).filter(c => c !== "General / Unspecified"))];
+    const clientStrip = document.getElementById("clientFilterStrip");
+    clientStrip.innerHTML = `<span class="strip-label">Client / Brand:</span><button class="pill client ${activeClient === 'ALL' ? 'active' : ''}" data-client="ALL">All Clients</button>` +
+      clients.map(cl => `<button class="pill client ${activeClient === cl ? 'active' : ''}" data-client="${cl}">🏢 ${cl}</button>`).join("");
+    clientStrip.querySelectorAll(".pill").forEach(btn => {
+      btn.onclick = () => {
+        activeClient = btn.dataset.client;
+        buildFilterStrips();
+        renderCalls();
+      };
+    });
 
   function scoreCallMatch(call, rawQuery) {
     if (!rawQuery) return 1;
@@ -468,6 +479,7 @@
         if (activeRep !== "ALL" && rep !== activeRep) return false;
         return true;
       });
+        if (activeClient !== "ALL" && detectClient(call) !== activeClient) return false;
 
     if (q) scored.sort((a, b) => b.score - a.score);
 
@@ -488,6 +500,8 @@
           <div class="card-top">
             <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
               <span class="cat-tag">${(c.category || '').trim()}</span>
+              <span class="count-chip" style="font-size:11px; padding:2px 8px;">🏢 ${detectClient(c)}</span>
+
               ${q && idx === 0 ? '<span class="live-pill">★ Best Fit</span>' : ''}
             </div>
             <span class="rep-badge">★ ${(c.rep_name || '').trim()}</span>
