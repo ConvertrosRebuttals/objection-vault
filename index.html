@@ -123,6 +123,11 @@
       <span class="search-icon">🔍</span>
       <input type="text" id="searchInput" placeholder="Search scenarios, talk tracks, or rep names..." />
     </div>
+      <div class="filter-strip" id="clientFilterStrip">
+    <span class="strip-label">Client / Brand:</span>
+    <button class="pill active" data-client="ALL">All Clients</button>
+  </div>
+
     <div class="filter-strip" id="repFilterStrip">
       <span class="strip-label">Rep Shout-Outs:</span>
       <button class="pill gold active" data-rep="ALL">All Reps</button>
@@ -423,6 +428,30 @@
     });
 
     return score;
+  }
+  const CLIENT_RULES = [
+    { name: "Bath Fitter", keys: ["bath fitter", "bathfitter", " bf "] },
+    { name: "FCI", keys: [" fci "] },
+    { name: "National Floors Direct", keys: ["national floors", "nfd"] },
+    { name: "Empire Today", keys: ["empire", " et "] },
+    { name: "Rome Bath", keys: ["rome bath", "romebath"] },
+    { name: "Audibel", keys: ["audibel"] },
+    { name: "Home Pro Mobility", keys: ["home pro mobility", "homepromobility", "hpm"] },
+    { name: "Pella", keys: ["pella"] },
+    { name: "Feldco", keys: ["feldco"] },
+    { name: "EcoView", keys: ["ecoview", "eco view"] },
+    { name: "Quality Windows Direct", keys: ["quality windows", "qwd"] },
+    { name: "Trinity Total Home", keys: ["trinity"] }
+  ];
+
+  function detectClient(call) {
+    const raw = ` ${(call.talk_track || "").toLowerCase().replace(/[,.:;!?()]/g, " ")} `;
+    const tagMatch = (call.talk_track || "").match(/^\[Client:\s*([^\]]+)\]/i);
+    if (tagMatch) return tagMatch[1].trim();
+    for (const rule of CLIENT_RULES) {
+      if (rule.keys.some(k => raw.includes(k))) return rule.name;
+    }
+    return "General / Unspecified";
   }
 
   function renderCalls() {
