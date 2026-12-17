@@ -381,25 +381,70 @@
     });
   }
 
-  function renderCalls() {
-    const q = document.getElementById("searchInput").value.trim().toLowerCase();
-    const filtered = allCalls.filter(call => {
-      const cat = (call.category || "").trim();
-      const scen = (call.scenario || "").trim();
-      const rep = (call.rep_name || "").trim();
-      const notes = (call.talk_track || "").trim();
-      if (activeCat !== "ALL" && cat !== activeCat) return false;
-      if (activeScenario !== "ALL" && scen !== activeScenario) return false;
-      if (activeRep !== "ALL" && rep !== activeRep) return false;
-      if (q && !(cat.toLowerCase().includes(q) || scen.toLowerCase().includes(q) || rep.toLowerCase().includes(q) || notes.toLowerCase().includes(q))) return false;
-      return true;
+   const SYNONYM_MAP = {
+    pricey: ["price", "expensive", "budget", "cost", "$"],
+    expensive: ["price", "budget", "cost", "$", "quote"],
+    cheap: ["price", "expensive", "budget", "competitor"],
+    quote: ["ballpark", "figure", "estimate", "price", "number"],
+    estimate: ["ballpark", "quote", "figure", "number"],
+    january: ["holiday", "holidays", "next year", "wait"],
+    holiday: ["holidays", "january", "next year", "busy"],
+    holidays: ["holiday", "january", "next year", "busy"],
+    spouse: ["wife", "husband", "partner", "decide"],
+    wife: ["spouse", "husband", "partner"],
+    husband: ["spouse", "wife", "partner"],
+    record: ["recorded", "recording", "line"],
+    recorded: ["record", "recording", "line"],
+    install: ["installation", "flooring", "labor"],
+    installation: ["install", "flooring", "labor"]
+  };
+
+  function scoreCallMatch(call, rawQuery) {
+    if (!rawQuery) return 1;
+    const q = rawQuery.toLowerCase().trim();
+    const cat = (call.category || "").toLowerCase();
+    const scen = (call.scenario || "").toLowerCase();
+    const rep = (call.rep_name || "").toLowerCase();
+    const notes = (call.talk_track || "").toLowerCase();
+    const fullText = `${cat} ${scen} ${rep} ${notes}`;
+
+    let score = 0;
+    if (fullText.includes(q)) score += 10;
+
+    const stopWords = new Set(["the", "a", "an", "to", "for", "and", "or", "is", "it", "in", "on", "of", "my", "i", "we", "they", "wants", "want", "said", "says"]);
+    const words = q.split(/\s+/).filter(w => w.length > 1 && !stopWords.has(w));
+
+    words.forEach(word => {
+      const variants = [word, ...(SYNONYM_MAP[word] || [])];
+      if (variants.some(v => scen.includes(v) || cat.includes(v))) score += 4;
+      else if (variants.some(v => notes.includes(v) || rep.includes(v))) score += 2;
     });
 
-    const wrCalls = filtered.filter(c => normalizeDiv(c.division) === "W/R");
-    const fbCalls = filtered.filter(c => normalizeDiv(c.division) === "F/B");
+    return score;
+  }
 
-    document.getElementById("wrCount").textContent = `${wrCalls.length} call${wrCalls.length === 1 ? '' : 's'}`;
-    document.getElementById("fbCount").textContent = `${fbCalls.length} call${fbCalls.length === 1 ? '' : 's'}`;
+  function renderCalls() {
+    const q = document.getElementById("searchInput").value.trim();
+    const scored = allCalls
+      .map(call => ({ call, score: scoreCallMatch(call, q) }))
+      .filter(({ call, score }) => {
+        if (q && score === 0) return false;
+        const cat = (call.category || "").trim();
+        const scen = (call.scenario || "").trim();
+        const rep = (call.rep_name || "").trim();
+        if (activeCat !== "ALL" && cat !== activeCat) return false;
+        if (activeScenario !== "ALL" && scen !== activeScenario) return false;
+        if (activeRep !== "ALL" && rep !== activeRep) return false;
+        return true;
+      });
+
+    if (q) scored.sort((a, b) => b.score - a.score);
+
+    const wrItems = scored.filter(x => normalizeDiv(x.call.division) === "W/R");
+    const fbItems = scored.filter(x => normalizeDiv(x.call.division) === "F/B");
+
+    document.getElementById("wrCount").textContent = `${wrItems.length} call${wrItems.length === 1 ? '' : 's'}`;
+    document.getElementById("fbCount").textContent = `${fbItems.length} call${fbItems.length === 1 ? '' : 's'}`;
 
     const renderList = (items, containerId, emptyMsg) => {
       const el = document.getElementById(containerId);
@@ -407,10 +452,13 @@
         el.innerHTML = `<div class="empty-state">${emptyMsg}</div>`;
         return;
       }
-      el.innerHTML = items.map(c => `
+      el.innerHTML = items.map(({ call: c }, idx) => `
         <div class="call-card" data-id="${c.id}">
           <div class="card-top">
-            <span class="cat-tag">${(c.category || '').trim()}</span>
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+              <span class="cat-tag">${(c.category || '').trim()}</span>
+              ${q && idx === 0 ? '<span class="live-pill">★ Best Fit</span>' : ''}
+            </div>
             <span class="rep-badge">★ ${(c.rep_name || '').trim()}</span>
           </div>
           <div class="card-scenario">${(c.scenario || '').trim()}</div>
@@ -423,13 +471,14 @@
       `).join("");
 
       el.querySelectorAll(".call-card").forEach(card => {
-        card.onclick = () => openDrawer(items.find(x => x.id === card.dataset.id));
+        card.onclick = () => openDrawer(items.find(x => x.call.id === card.dataset.id)?.call);
       });
     };
 
-    renderList(wrCalls, "wrList", "No Windows & Roofing calls match this filter yet.");
-    renderList(fbCalls, "fbList", "No Flooring & Bath calls match this filter yet.");
+    renderList(wrItems, "wrList", "No Windows & Roofing calls match this scenario yet.");
+    renderList(fbItems, "fbList", "No Flooring & Bath calls match this scenario yet.");
   }
+
 
   function openDrawer(call) {
     if (!call) return;
