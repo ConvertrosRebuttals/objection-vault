@@ -291,16 +291,20 @@
   const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
   const CATEGORY_SCENARIOS = {
+    "General / Needs Review": ["Auto-Logged from Teams Chat", "Other / Custom Scenario"],
     "Price Objections": ["Too expensive / Out of budget", "Competitor quoted lower", "Need to check finances first", "Auto-Logged from Teams Chat"],
     "Ballpark": ["Wants rough quote over phone", "Just price shopping", "Won't book without a number", "Auto-Logged from Teams Chat"],
     "After the Holidays": ["Call back in January / Next year", "Too busy with holidays / family", "Waiting for tax refund", "Auto-Logged from Teams Chat"],
+    "Repair Only": ["Wants spot repair / patch only", "Water or storm damage repair", "Pivoted repair to full replacement", "Auto-Logged from Teams Chat"],
+    "Install Only": ["Already bought materials elsewhere", "Wants labor-only installation quote", "Pivoted to full material + install", "Auto-Logged from Teams Chat"],
     "Free Windows": ["Government grant / free window ad", "Qualifying for free program", "Auto-Logged from Teams Chat"],
     "Free Roofing": ["Free roof replacement / storm grant", "Insurance coverage question", "Auto-Logged from Teams Chat"],
-    "Free Flooring": ["Free flooring promotion / BOGO", "Install cost question", "Auto-Logged from Teams Chat"],
+    "Free Flooring": ["Free flooring promotion / BOGO", "Install cost / Installation only question", "Install cost question", "Auto-Logged from Teams Chat"],
     "Free Bathroom Remodel": ["Free bath remodel grant / senior program", "Tub-to-shower promo", "Auto-Logged from Teams Chat"],
     "Recorded Line": ["Does not want to be on a recorded line", "Asking why call is recorded", "Auto-Logged from Teams Chat"],
     "Showroom Visit": ["Wants to visit showroom instead", "Doesn't want an in-home visit", "Auto-Logged from Teams Chat"]
   };
+
 
   let allCalls = [];
   let currentUser = null;
