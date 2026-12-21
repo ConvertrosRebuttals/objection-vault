@@ -96,34 +96,13 @@
 <body>
 
 <header>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
-        <div class="form-group">
-          <label>Trade / Division</label>
-          <select id="formDivision" required>
-            <option value="W/R">Windows &amp; Roofing (W/R)</option>
-            <option value="F/B">Flooring &amp; Bath Remodel (F/B)</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>Client / Brand</label>
-          <select id="formClient">
-            <option value="Auto">Auto-Detect from Notes</option>
-            <option value="Bath Fitter">Bath Fitter</option>
-            <option value="FCI">FCI</option>
-            <option value="National Floors Direct">National Floors Direct (NFD)</option>
-            <option value="Empire Today">Empire Today (ET)</option>
-            <option value="Rome Bath">Rome Bath</option>
-            <option value="Audibel">Audibel</option>
-            <option value="Home Pro Mobility">Home Pro Mobility (HPM)</option>
-            <option value="Pella">Pella</option>
-            <option value="Feldco">Feldco</option>
-            <option value="EcoView">EcoView</option>
-            <option value="Quality Windows Direct">Quality Windows Direct (QWD)</option>
-            <option value="Trinity Total Home">Trinity Total Home</option>
-            <option value="General / Unspecified">General / Unspecified</option>
-          </select>
-        </div>
-      </div>
+  <div class="brand">
+    <div class="logo-badge">OV</div>
+    <div>
+      <h1>OBJECTION VAULT <span class="live-pill" id="syncBadge">● Live Cloud Sync</span></h1>
+      <p>Clover Rebuttal Call Library &amp; Winning Talk Tracks</p>
+    </div>
+  </div>
 
   <div class="view-tabs">
     <button class="view-tab active" data-view="split">Split Library (W/R &amp; F/B)</button>
@@ -218,13 +197,35 @@
     </div>
     <form id="callForm" style="display:flex; flex-direction:column; gap:12px;">
       <input type="hidden" id="editCallId" />
-      <div class="form-group">
-        <label>Trade / Division</label>
-        <select id="formDivision" required>
-          <option value="W/R">Windows &amp; Roofing (W/R)</option>
-          <option value="F/B">Flooring &amp; Bath Remodel (F/B)</option>
-        </select>
+           <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="form-group">
+          <label>Trade / Division</label>
+          <select id="formDivision" required>
+            <option value="W/R">Windows &amp; Roofing (W/R)</option>
+            <option value="F/B">Flooring &amp; Bath Remodel (F/B)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Client / Brand</label>
+          <select id="formClient">
+            <option value="Auto">Auto-Detect from Notes</option>
+            <option value="Bath Fitter">Bath Fitter</option>
+            <option value="FCI">FCI</option>
+            <option value="National Floors Direct">National Floors Direct (NFD)</option>
+            <option value="Empire Today">Empire Today (ET)</option>
+            <option value="Rome Bath">Rome Bath</option>
+            <option value="Audibel">Audibel</option>
+            <option value="Home Pro Mobility">Home Pro Mobility (HPM)</option>
+            <option value="Pella">Pella</option>
+            <option value="Feldco">Feldco</option>
+            <option value="EcoView">EcoView</option>
+            <option value="Quality Windows Direct">Quality Windows Direct (QWD)</option>
+            <option value="Trinity Total Home">Trinity Total Home</option>
+            <option value="General / Unspecified">General / Unspecified</option>
+          </select>
+        </div>
       </div>
+
       <div class="form-group">
         <label>Rebuttal Category</label>
         <select id="formCategory" required></select>
