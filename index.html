@@ -96,13 +96,34 @@
 <body>
 
 <header>
-  <div class="brand">
-    <div class="logo-badge">OV</div>
-    <div>
-      <h1>OBJECTION VAULT <span class="live-pill" id="syncBadge">● Live Cloud Sync</span></h1>
-      <p>Clover Rebuttal Call Library &amp; Winning Talk Tracks</p>
-    </div>
-  </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="form-group">
+          <label>Trade / Division</label>
+          <select id="formDivision" required>
+            <option value="W/R">Windows &amp; Roofing (W/R)</option>
+            <option value="F/B">Flooring &amp; Bath Remodel (F/B)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Client / Brand</label>
+          <select id="formClient">
+            <option value="Auto">Auto-Detect from Notes</option>
+            <option value="Bath Fitter">Bath Fitter</option>
+            <option value="FCI">FCI</option>
+            <option value="National Floors Direct">National Floors Direct (NFD)</option>
+            <option value="Empire Today">Empire Today (ET)</option>
+            <option value="Rome Bath">Rome Bath</option>
+            <option value="Audibel">Audibel</option>
+            <option value="Home Pro Mobility">Home Pro Mobility (HPM)</option>
+            <option value="Pella">Pella</option>
+            <option value="Feldco">Feldco</option>
+            <option value="EcoView">EcoView</option>
+            <option value="Quality Windows Direct">Quality Windows Direct (QWD)</option>
+            <option value="Trinity Total Home">Trinity Total Home</option>
+            <option value="General / Unspecified">General / Unspecified</option>
+          </select>
+        </div>
+      </div>
 
   <div class="view-tabs">
     <button class="view-tab active" data-view="split">Split Library (W/R &amp; F/B)</button>
@@ -572,24 +593,31 @@
   document.getElementById("editCallBtn").onclick = () => {
     if (!selectedCall) return;
     const c = selectedCall;
+    const currentClient = detectClient(c);
     closeDrawer();
     document.getElementById("callFormTitle").textContent = "Edit Rebuttal Call";
     document.getElementById("saveCallSubmitBtn").textContent = "Save Changes";
     document.getElementById("editCallId").value = c.id;
     document.getElementById("formDivision").value = normalizeDiv(c.division);
+    const clientSel = document.getElementById("formClient");
+    clientSel.value = [...clientSel.options].some(o => o.value === currentClient) ? currentClient : "Auto";
     populateFormDropdowns((c.category || "").trim(), (c.scenario || "").trim());
     document.getElementById("formUrl").value = (c.clover_url || "").trim();
     document.getElementById("formTimestamp").value = (c.timestamp_mark || "0:00").trim();
     document.getElementById("formRep").value = (c.rep_name || "").trim();
-    document.getElementById("formNotes").value = (c.talk_track || "").trim();
+    document.getElementById("formNotes").value = (c.talk_track || "").replace(/^\[Client:\s*[^\]]+\]\s*/i, "").trim();
     document.getElementById("callFormOverlay").classList.remove("hidden");
   };
 
   document.getElementById("closeCallFormBtn").onclick = () => document.getElementById("callFormOverlay").classList.add("hidden");
 
-  document.getElementById("callForm").onsubmit = async (e) => {
+    document.getElementById("callForm").onsubmit = async (e) => {
     e.preventDefault();
     const editId = document.getElementById("editCallId").value;
+    const chosenClient = document.getElementById("formClient").value;
+    const rawNotes = document.getElementById("formNotes").value.trim().replace(/^\[Client:\s*[^\]]+\]\s*/i, "");
+    const formattedNotes = chosenClient === "Auto" ? rawNotes : `[Client: ${chosenClient}] ${rawNotes}`;
+
     const payload = {
       division: document.getElementById("formDivision").value,
       category: document.getElementById("formCategory").value,
@@ -597,8 +625,18 @@
       clover_url: document.getElementById("formUrl").value.trim(),
       timestamp_mark: document.getElementById("formTimestamp").value.trim(),
       rep_name: document.getElementById("formRep").value.trim(),
-      talk_track: document.getElementById("formNotes").value.trim()
+      talk_track: formattedNotes
     };
+
+    const { error } = editId
+      ? await sb.from("rebuttal_calls").update(payload).eq("id", editId)
+      : await sb.from("rebuttal_calls").insert([payload]);
+
+    if (error) { showToast("Error saving call: " + error.message); return; }
+    document.getElementById("callFormOverlay").classList.add("hidden");
+    showToast(editId ? "Call updated!" : "Call published live!");
+    loadCalls();
+  };
 
     const { error } = editId
       ? await sb.from("rebuttal_calls").update(payload).eq("id", editId)
