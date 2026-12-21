@@ -639,16 +639,6 @@
     loadCalls();
   };
 
-    const { error } = editId
-      ? await sb.from("rebuttal_calls").update(payload).eq("id", editId)
-      : await sb.from("rebuttal_calls").insert([payload]);
-
-    if (error) { showToast("Error saving call: " + error.message); return; }
-    document.getElementById("callFormOverlay").classList.add("hidden");
-    showToast(editId ? "Call updated!" : "Call published live!");
-    loadCalls();
-  };
-
   document.getElementById("deleteCallBtn").onclick = async () => {
     if (!selectedCall || !confirm("Delete this call from the live library?")) return;
     const { error } = await sb.from("rebuttal_calls").delete().eq("id", selectedCall.id);
