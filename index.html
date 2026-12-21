@@ -591,17 +591,19 @@
     document.getElementById("callFormOverlay").classList.remove("hidden");
   };
 
-  document.getElementById("editCallBtn").onclick = () => {
+    document.getElementById("editCallBtn").onclick = () => {
     if (!selectedCall) return;
     const c = selectedCall;
-    const currentClient = detectClient(c);
+    const currentClient = typeof detectClient === "function" ? detectClient(c) : "Auto";
     closeDrawer();
     document.getElementById("callFormTitle").textContent = "Edit Rebuttal Call";
     document.getElementById("saveCallSubmitBtn").textContent = "Save Changes";
     document.getElementById("editCallId").value = c.id;
     document.getElementById("formDivision").value = normalizeDiv(c.division);
     const clientSel = document.getElementById("formClient");
-    clientSel.value = [...clientSel.options].some(o => o.value === currentClient) ? currentClient : "Auto";
+    if (clientSel) {
+      clientSel.value = [...clientSel.options].some(o => o.value === currentClient) ? currentClient : "Auto";
+    }
     populateFormDropdowns((c.category || "").trim(), (c.scenario || "").trim());
     document.getElementById("formUrl").value = (c.clover_url || "").trim();
     document.getElementById("formTimestamp").value = (c.timestamp_mark || "0:00").trim();
